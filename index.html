@@ -1550,6 +1550,26 @@
       .bg-layer,.theme-btn,.theme-check,.photo-strip .theme-btn img{transition:none}
       .theme-btn:hover,.hero-theme-btn:hover{transform:none}
     }
+
+    /* ---------- 유튜브 탭: 전적 링크들 옆 (롤PS 바로 옆) ---------- */
+    .site-links{grid-template-columns:repeat(4,1fr)}
+    button.site-link{
+      width:100%;font:inherit;cursor:pointer;
+      -webkit-tap-highlight-color:transparent;
+    }
+    button.site-link.active{
+      background:var(--gold-grad);
+      border-color:var(--gold-deep);
+      box-shadow:0 6px 0 rgba(242,150,175,.55);
+    }
+    button.site-link.active .site-name{color:var(--gold-btn-ink)}
+    button.site-link.active .site-desc{color:var(--gold-btn-ink);opacity:.85}
+    button.site-link.active .site-arrow{color:var(--gold-btn-ink)}
+    .tabbar{grid-template-columns:repeat(4,1fr)}
+    @media (max-width:600px){
+      .site-links{grid-template-columns:1fr 1fr}
+      .tabbar{grid-template-columns:1fr 1fr}
+    }
     </style>
   </head>
   <body data-theme="pond">
@@ -1583,7 +1603,7 @@
         </div>
       </header>
 
-      <nav class="site-links" aria-label="롤 전적 사이트 바로가기">
+      <nav class="site-links" aria-label="롤 전적 사이트와 유튜브 바로가기">
         <a class="site-link" href="https://op.gg" target="_blank" rel="noopener noreferrer">
           <span class="site-name">OP.GG</span>
           <span class="site-desc">전적 · 챔피언 통계</span>
@@ -1599,6 +1619,11 @@
           <span class="site-desc">전적 검색</span>
           <span class="site-arrow" aria-hidden="true">↗</span>
         </a>
+        <button type="button" role="tab" class="site-link" id="tab-youtube" aria-selected="false" aria-controls="panel-youtube">
+          <span class="site-name">📺 유튜브</span>
+          <span class="site-desc">롤 영상 찾기</span>
+          <span class="site-arrow" aria-hidden="true">▾</span>
+        </button>
       </nav>
 
       <section class="photo-strip theme-picker" aria-label="배경 테마 고르기">
@@ -1635,7 +1660,6 @@
         <button type="button" role="tab" id="tab-register" aria-selected="true" aria-controls="panel-register" class="active">✋ 참가 등록<small id="tab-register-sub">이름 넣고 신청</small></button>
         <button type="button" role="tab" id="tab-draw" aria-selected="false" aria-controls="panel-draw">🎮 팀 뽑기<small>밸런스 · 랜덤</small></button>
         <button type="button" role="tab" id="tab-history" aria-selected="false" aria-controls="panel-history">🕘 이력<small id="tab-history-sub">지난 대진표</small></button>
-        <button type="button" role="tab" id="tab-youtube" aria-selected="false" aria-controls="panel-youtube">📺 유튜브<small>롤 영상 찾기</small></button>
         <button type="button" role="tab" id="tab-culprit" aria-selected="false" aria-controls="panel-culprit">🔍 범인 찾기<small>익명 투표</small></button>
       </nav>
 
@@ -2738,7 +2762,15 @@
           if (name === "culprit") { renderCulprit(); loadVotes(true); }
         }
         TABS.forEach(function (t) {
-          document.getElementById("tab-" + t).addEventListener("click", function () { switchTab(t); });
+          document.getElementById("tab-" + t).addEventListener("click", function () {
+            switchTab(t);
+            /* 유튜브 버튼은 전적 링크 옆으로 옮겨져 있어 패널이 아래에 있으므로 눌렀을 때 패널까지 내려간다 */
+            if (t === "youtube") {
+              var panel = document.getElementById("panel-youtube");
+              var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+              panel.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+            }
+          });
         });
 
         /* ----- 유튜브 검색 ----- */

@@ -1409,6 +1409,38 @@
       .yt-music{left:12px;width:136px;padding:5px;border-radius:16px}
       .yt-music .yt-caption{font-size:11.5px}
     }
+
+    /* ---------- 우사기 랩 플레이어: 끌어서 이동 (음소거 버튼과 한 묶음) ---------- */
+    .music-dock{
+      position:fixed;left:16px;z-index:60;
+      bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      display:flex;align-items:flex-end;gap:10px;
+      max-width:calc(100vw - 16px);
+    }
+    .music-dock .yt-music{position:static;left:auto;bottom:auto;flex:none}
+    .music-dock .music-toggle{position:static;right:auto;bottom:auto;flex:none}
+    .yt-drag-handle{
+      cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+      -webkit-tap-highlight-color:transparent;
+      text-align:center;color:#8a4a5e;font-weight:800;font-size:13px;line-height:1.35;
+      padding:5px 4px 7px;border-radius:12px;word-break:keep-all;
+    }
+    .yt-drag-handle .grip{color:#f28bab;letter-spacing:1px;margin-right:2px}
+    .yt-drag-handle small{display:block;font-size:10.5px;font-weight:700;color:#b07a8e}
+    .yt-drag-handle:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(255,143,163,.55)}
+    .music-dock.dragging{cursor:grabbing}
+    .music-dock.dragging .yt-drag-handle{cursor:grabbing;background:rgba(255,227,236,.85)}
+    .music-dock.dragging .yt-music{box-shadow:0 8px 0 rgba(242,150,175,.55),0 22px 40px rgba(230,150,175,.45);transform:scale(1.03)}
+    .music-dock.dragging iframe{pointer-events:none}
+    .music-dock .yt-music{transition:box-shadow .15s ease,transform .15s ease}
+    @media (max-width:760px){
+      .music-dock{left:12px;gap:8px}
+      .yt-drag-handle{font-size:12px;padding:4px 2px 6px}
+    }
+    @media (prefers-reduced-motion:reduce){
+      .music-dock .yt-music{transition:none}
+      .music-dock.dragging .yt-music{transform:none}
+    }
     </style>
   </head>
   <body>
@@ -1657,16 +1689,22 @@
       <footer id="page-footer">⚖️ 주포지션 우선, 부포지션은 유효 티어 2단계↓로 전력을 맞춰요. 그래도 지면 그건 실력… 아니, 운명입니다.</footer>
     </div>
 
-    <div class="yt-music" id="yt-music">
-      <div class="yt-frame">
-        <iframe id="yt-player" src="https://www.youtube.com/embed/5754Al_1kQQ?autoplay=1&amp;loop=1&amp;playlist=5754Al_1kQQ&amp;playsinline=1&amp;rel=0&amp;enablejsapi=1" title="먼작귀 인어섬 우사기 랩" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <div class="music-dock" id="music-dock">
+      <div class="yt-music" id="yt-music">
+        <div class="yt-drag-handle" id="yt-drag-handle" tabindex="0" role="button"
+             aria-label="우사기 랩 플레이어 이동. 끌어서 옮기거나 방향키를 누르세요. 두 번 누르면 처음 자리로 돌아갑니다."
+             title="끌어서 이동 · 두 번 누르면 처음 자리로">
+          <span class="grip" aria-hidden="true">⠿</span>🎵 우사기 랩<small>끌어서 이동</small>
+        </div>
+        <div class="yt-frame">
+          <iframe id="yt-player" src="https://www.youtube.com/embed/5754Al_1kQQ?autoplay=1&amp;loop=1&amp;playlist=5754Al_1kQQ&amp;playsinline=1&amp;rel=0&amp;enablejsapi=1" title="먼작귀 인어섬 우사기 랩" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </div>
       </div>
-      <div class="yt-caption">🎵 우사기 랩</div>
-    </div>
 
-    <button type="button" class="music-toggle" id="music-toggle" aria-pressed="false" aria-label="음소거">
-      <span class="note" aria-hidden="true">🎵</span><span id="music-label">음소거</span>
-    </button>
+      <button type="button" class="music-toggle" id="music-toggle" aria-pressed="false" aria-label="음소거">
+        <span class="note" aria-hidden="true">🎵</span><span id="music-label">음소거</span>
+      </button>
+    </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -3730,6 +3768,86 @@
         document.addEventListener("pointerdown", firstGesture);
         document.addEventListener("keydown", firstGesture);
         reflect();
+      })();
+    </script>
+
+    <script>
+      /* 우사기 랩 플레이어 드래그 이동: 터치·마우스 모두, 음소거 버튼도 함께 움직임 */
+      (function () {
+        var dock = document.getElementById("music-dock");
+        var handle = document.getElementById("yt-drag-handle");
+        if (!dock || !handle) return;
+        var dragging = false, pointerId = null, offX = 0, offY = 0, moved = false;
+
+        function clampPos(left, top) {
+          var margin = 8;
+          var maxLeft = Math.max(margin, window.innerWidth - dock.offsetWidth - margin);
+          var maxTop = Math.max(margin, window.innerHeight - dock.offsetHeight - margin);
+          return {
+            left: Math.min(Math.max(left, margin), maxLeft),
+            top: Math.min(Math.max(top, margin), maxTop)
+          };
+        }
+        function place(left, top) {
+          var pos = clampPos(left, top);
+          dock.style.left = pos.left + "px";
+          dock.style.top = pos.top + "px";
+          dock.style.right = "auto";
+          dock.style.bottom = "auto";
+        }
+        function resetPos() {
+          dock.style.left = "";
+          dock.style.top = "";
+          dock.style.right = "";
+          dock.style.bottom = "";
+        }
+
+        handle.addEventListener("pointerdown", function (e) {
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          var rect = dock.getBoundingClientRect();
+          offX = e.clientX - rect.left;
+          offY = e.clientY - rect.top;
+          dragging = true; moved = false; pointerId = e.pointerId;
+          place(rect.left, rect.top);
+          dock.classList.add("dragging");
+          try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+          e.preventDefault();
+        });
+        handle.addEventListener("pointermove", function (e) {
+          if (!dragging || e.pointerId !== pointerId) return;
+          moved = true;
+          place(e.clientX - offX, e.clientY - offY);
+          e.preventDefault();
+        });
+        function endDrag(e) {
+          if (!dragging || (e && e.pointerId !== pointerId)) return;
+          dragging = false; pointerId = null;
+          dock.classList.remove("dragging");
+        }
+        handle.addEventListener("pointerup", endDrag);
+        handle.addEventListener("pointercancel", endDrag);
+        handle.addEventListener("dblclick", function (e) {
+          e.preventDefault();
+          resetPos();
+        });
+        handle.addEventListener("keydown", function (e) {
+          var step = e.shiftKey ? 48 : 16;
+          var rect = dock.getBoundingClientRect();
+          var left = rect.left, top = rect.top;
+          if (e.key === "ArrowLeft") left -= step;
+          else if (e.key === "ArrowRight") left += step;
+          else if (e.key === "ArrowUp") top -= step;
+          else if (e.key === "ArrowDown") top += step;
+          else if (e.key === "Home") { resetPos(); e.preventDefault(); return; }
+          else return;
+          place(left, top);
+          e.preventDefault();
+        });
+        window.addEventListener("resize", function () {
+          if (!dock.style.left) return;
+          var rect = dock.getBoundingClientRect();
+          place(rect.left, rect.top);
+        });
       })();
     </script>
   </body>

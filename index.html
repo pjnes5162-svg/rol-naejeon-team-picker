@@ -1,0 +1,2157 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>롤 내전 팀 뽑기</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #eef1f8;
+        --panel: #ffffff;
+        --panel-2: #f6f8fd;
+        --ink: #131a2a;
+        --muted: #5b6579;
+        --line: #d9e0ee;
+        --blue: #1d5fe0;
+        --blue-soft: #e3edff;
+        --blue-ink: #123f96;
+        --red: #d92638;
+        --red-soft: #ffe6e8;
+        --red-ink: #8f1220;
+        --gold: #c9920a;
+        --gold-soft: #fdf3d7;
+        --gold-btn: #f5b921;
+        --gold-btn-ink: #2a1d00;
+        --ok: #0e7a4a;
+        --ok-soft: #dcf5e8;
+        --warn: #b45309;
+        --warn-soft: #fdeeda;
+        --shadow: 0 14px 34px rgba(19, 26, 42, .10);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0a0f1e;
+          --panel: #121a2e;
+          --panel-2: #0e1526;
+          --ink: #eef2ff;
+          --muted: #9aa7c4;
+          --line: #263356;
+          --blue: #5b93ff;
+          --blue-soft: #16294f;
+          --blue-ink: #bcd4ff;
+          --red: #ff5b6a;
+          --red-soft: #471722;
+          --red-ink: #ffc2c8;
+          --gold: #f5c542;
+          --gold-soft: #3a2f10;
+          --gold-btn: #f5b921;
+          --gold-btn-ink: #2a1d00;
+          --ok: #4ade80;
+          --ok-soft: #123524;
+          --warn: #fbbf24;
+          --warn-soft: #3d2c0c;
+          --shadow: 0 14px 34px rgba(0, 0, 0, .45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Noto Sans KR", system-ui, -apple-system, "Malgun Gothic", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.55;
+      }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 48px; }
+
+      /* ---------- hero ---------- */
+      .hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: 22px;
+        padding: 30px 24px 26px;
+        text-align: center;
+        color: #fff;
+        background:
+          linear-gradient(112deg, rgba(29,95,224,.92) 0%, rgba(29,95,224,.92) 49.6%, rgba(217,38,56,.92) 50.4%, rgba(217,38,56,.92) 100%);
+        box-shadow: var(--shadow);
+      }
+      .hero::after {
+        content: "VS";
+        position: absolute;
+        left: 50%; top: 50%;
+        transform: translate(-50%, -50%) rotate(-6deg);
+        font-family: "Black Han Sans", sans-serif;
+        font-size: clamp(120px, 26vw, 230px);
+        color: rgba(255,255,255,.13);
+        pointer-events: none;
+        line-height: 1;
+      }
+      .hero > * { position: relative; z-index: 1; }
+      .hero h1 {
+        margin: 0;
+        font-family: "Black Han Sans", "Noto Sans KR", sans-serif;
+        font-weight: 400;
+        font-size: clamp(30px, 6.4vw, 52px);
+        line-height: 1.18;
+        text-shadow: 0 3px 0 rgba(0,0,0,.28);
+        word-break: keep-all;
+      }
+      .hero p {
+        margin: 12px auto 0;
+        max-width: 580px;
+        font-weight: 700;
+        font-size: clamp(14px, 2.6vw, 17px);
+        text-shadow: 0 1px 0 rgba(0,0,0,.3);
+        word-break: keep-all;
+      }
+      .hero .badges { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+      .hero .badges span {
+        background: rgba(0,0,0,.32);
+        border: 1px solid rgba(255,255,255,.45);
+        border-radius: 999px;
+        padding: 5px 13px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      /* ---------- layout ---------- */
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(300px, 400px) 1fr;
+        gap: 18px;
+        margin-top: 18px;
+        align-items: start;
+      }
+      @media (max-width: 820px) {
+        .grid { grid-template-columns: 1fr; }
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: var(--shadow);
+      }
+      .card h2 {
+        margin: 0 0 4px;
+        font-family: "Black Han Sans", "Noto Sans KR", sans-serif;
+        font-weight: 400;
+        font-size: 23px;
+        letter-spacing: .2px;
+      }
+      .card .sub { margin: 0 0 14px; color: var(--muted); font-size: 14px; word-break: keep-all; }
+
+      /* ---------- mode toggle ---------- */
+      .mode-toggle {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        background: var(--panel-2);
+        border: 2px solid var(--line);
+        border-radius: 15px;
+        padding: 6px;
+        margin-bottom: 16px;
+      }
+      .mode-toggle button {
+        border: 2px solid transparent;
+        background: transparent;
+        color: var(--muted);
+        border-radius: 11px;
+        padding: 10px 6px;
+        min-height: 52px;
+        font-size: 15px;
+        line-height: 1.3;
+      }
+      .mode-toggle button small { display: block; font-size: 12px; font-weight: 700; opacity: .85; }
+      .mode-toggle button.active {
+        background: var(--gold-btn);
+        color: var(--gold-btn-ink);
+        border-color: #a97a05;
+        box-shadow: 0 3px 0 #a97a05;
+      }
+
+      /* ---------- input ---------- */
+      label.field-label { display: block; font-weight: 900; font-size: 14px; margin-bottom: 8px; }
+      textarea {
+        width: 100%;
+        min-height: 252px;
+        resize: vertical;
+        border: 2px solid var(--line);
+        border-radius: 14px;
+        background: var(--panel-2);
+        color: var(--ink);
+        font: inherit;
+        font-size: 16px;
+        font-weight: 500;
+        line-height: 1.7;
+        padding: 12px 14px;
+      }
+      textarea:focus { outline: none; border-color: var(--gold); }
+      textarea::placeholder { color: var(--muted); font-weight: 400; }
+      textarea.shake { animation: shake .4s ease; border-color: var(--red); }
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        20% { transform: translateX(-7px); }
+        40% { transform: translateX(7px); }
+        60% { transform: translateX(-5px); }
+        80% { transform: translateX(5px); }
+      }
+
+      .status {
+        margin-top: 12px;
+        border-radius: 12px;
+        padding: 11px 14px;
+        font-weight: 900;
+        font-size: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        word-break: keep-all;
+      }
+      .status .count {
+        flex: none;
+        font-family: "Black Han Sans", sans-serif;
+        font-weight: 400;
+        font-size: 19px;
+        background: var(--panel);
+        border: 2px solid currentColor;
+        border-radius: 999px;
+        padding: 1px 12px;
+      }
+      .status.short { background: var(--warn-soft); color: var(--warn); }
+      .status.ready { background: var(--ok-soft); color: var(--ok); }
+      .status.over { background: var(--red-soft); color: var(--red); }
+
+      .meter { height: 10px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); margin-top: 10px; overflow: hidden; }
+      .meter > div { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--blue) 50%, var(--red) 50%); transition: width .25s ease; }
+
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+      .chips:empty { display: none; }
+      .chip {
+        font-size: 13px; font-weight: 700;
+        border: 1px solid var(--line);
+        background: var(--panel-2);
+        border-radius: 999px;
+        padding: 3px 11px;
+        max-width: 100%;
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      }
+      .chip b { color: var(--gold); margin-right: 5px; }
+      .chip .chip-tier { color: var(--muted); font-weight: 900; margin-left: 5px; }
+      .chip.extra { border-color: var(--red); color: var(--red); }
+
+      /* ---------- tier editor ---------- */
+      .tier-editor { margin-top: 16px; }
+      .tier-editor[hidden] { display: none; }
+      .tier-editor summary { cursor: pointer; list-style: none; }
+      .tier-editor summary::-webkit-details-marker { display: none; }
+      .tier-editor .te-head {
+        display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+        margin-bottom: 8px;
+        padding: 4px 0;
+      }
+      .tier-editor .te-head::after {
+        content: "▾";
+        margin-left: auto;
+        color: var(--muted);
+        font-weight: 900;
+      }
+      .tier-editor[open] .te-head::after { content: "▴"; }
+      .tier-editor .te-title { font-weight: 900; font-size: 14px; }
+      .tier-editor .te-note { color: var(--muted); font-size: 12px; word-break: keep-all; }
+      .te-empty {
+        border: 1.5px dashed var(--line);
+        border-radius: 12px;
+        padding: 12px 14px;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 700;
+        word-break: keep-all;
+      }
+      .te-row {
+        display: flex; align-items: center; gap: 9px;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .te-row:last-child { border-bottom: none; }
+      .te-row .te-num {
+        flex: none;
+        width: 24px; height: 24px;
+        display: grid; place-items: center;
+        border-radius: 50%;
+        background: var(--gold-soft);
+        color: var(--gold);
+        font-size: 12px; font-weight: 900;
+      }
+      .te-row .te-name {
+        flex: 1; min-width: 0;
+        font-weight: 700; font-size: 15px;
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      }
+      .te-row select {
+        flex: none;
+        width: 138px;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 900;
+        color: var(--ink);
+        background: var(--panel-2);
+        border: 2px solid var(--line);
+        border-radius: 10px;
+        padding: 7px 8px;
+        min-height: 42px;
+      }
+      .te-row select:focus { outline: none; border-color: var(--gold); }
+
+      .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+      button {
+        font: inherit;
+        cursor: pointer;
+        border-radius: 13px;
+        border: 2px solid transparent;
+        font-weight: 900;
+        padding: 12px 18px;
+        min-height: 48px;
+        transition: transform .08s ease, filter .15s ease;
+      }
+      button:active { transform: scale(.97); }
+      button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+      .btn-draw {
+        flex: 1 1 180px;
+        background: var(--gold-btn);
+        color: var(--gold-btn-ink);
+        font-family: "Black Han Sans", "Noto Sans KR", sans-serif;
+        font-weight: 400;
+        font-size: 21px;
+        letter-spacing: .5px;
+        box-shadow: 0 5px 0 #a97a05;
+      }
+      .btn-draw:hover { filter: brightness(1.06); }
+      .btn-ghost {
+        background: var(--panel-2);
+        color: var(--ink);
+        border-color: var(--line);
+        font-size: 14px;
+        padding: 10px 14px;
+      }
+      .btn-ghost:hover { border-color: var(--gold); }
+      .hint { margin: 12px 0 0; font-size: 13px; color: var(--muted); word-break: keep-all; }
+
+      /* ---------- result ---------- */
+      .verdict {
+        display: none;
+        text-align: center;
+        font-family: "Black Han Sans", "Noto Sans KR", sans-serif;
+        font-weight: 400;
+        font-size: clamp(19px, 4vw, 26px);
+        margin: 2px 0 14px;
+        word-break: keep-all;
+      }
+      .verdict.show { display: block; }
+
+      .balance-box {
+        display: none;
+        border: 2px solid var(--line);
+        background: var(--panel-2);
+        border-radius: 16px;
+        padding: 13px 16px 12px;
+        margin-bottom: 16px;
+      }
+      .balance-box.show { display: block; }
+      .balance-scores {
+        display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+        font-weight: 900; font-size: 15px;
+      }
+      .balance-scores .bs-blue { color: var(--blue-ink); }
+      .balance-scores .bs-red { color: var(--red-ink); text-align: right; }
+      .balance-scores small { display: block; font-size: 12px; color: var(--muted); font-weight: 700; }
+      .balance-bar {
+        display: flex;
+        height: 16px;
+        border-radius: 999px;
+        overflow: hidden;
+        margin: 9px 0 8px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+      }
+      .balance-bar .bb-blue { background: var(--blue); transition: width .5s ease; }
+      .balance-bar .bb-red { background: var(--red); transition: width .5s ease; }
+      .balance-grade {
+        text-align: center;
+        font-weight: 900;
+        font-size: 15px;
+        word-break: keep-all;
+      }
+
+      .teams {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 12px;
+        align-items: stretch;
+      }
+      @media (max-width: 560px) {
+        .teams { grid-template-columns: 1fr; }
+        .vs-badge { margin: -4px auto; }
+      }
+      .vs-badge {
+        align-self: center;
+        width: 54px; height: 54px;
+        border-radius: 50%;
+        background: var(--gold-btn);
+        color: var(--gold-btn-ink);
+        border: 3px solid var(--panel);
+        box-shadow: 0 4px 14px rgba(0,0,0,.25);
+        display: grid; place-items: center;
+        font-family: "Black Han Sans", sans-serif;
+        font-size: 21px;
+        transform: rotate(-6deg);
+        z-index: 1;
+      }
+      .team { border-radius: 16px; padding: 16px 14px 14px; border: 2px solid; }
+      .team.blue { background: var(--blue-soft); border-color: var(--blue); }
+      .team.red { background: var(--red-soft); border-color: var(--red); }
+      .team h3 {
+        margin: 0;
+        text-align: center;
+        font-family: "Black Han Sans", "Noto Sans KR", sans-serif;
+        font-weight: 400;
+        font-size: 24px;
+      }
+      .team.blue h3 { color: var(--blue-ink); }
+      .team.red h3 { color: var(--red-ink); }
+      .team-score {
+        text-align: center;
+        font-size: 13px;
+        font-weight: 900;
+        color: var(--muted);
+        margin: 3px 0 12px;
+        min-height: 20px;
+        word-break: keep-all;
+      }
+      .slot {
+        display: flex; align-items: center; gap: 10px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 9px 11px;
+        margin-bottom: 8px;
+        min-height: 52px;
+      }
+      .slot .pos {
+        flex: none;
+        width: 52px;
+        text-align: center;
+        font-weight: 900;
+        font-size: 13px;
+        border-radius: 8px;
+        padding: 5px 0;
+        color: #fff;
+      }
+      .team.blue .pos { background: var(--blue); }
+      .team.red .pos { background: var(--red); }
+      .slot .who { min-width: 0; flex: 1; }
+      .slot .name {
+        font-weight: 900; font-size: 16px;
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      }
+      .slot .name.empty { color: var(--muted); font-weight: 500; }
+      .slot .meta { font-size: 12px; color: var(--muted); word-break: keep-all; }
+      .slot .meta .tier { font-weight: 900; }
+      .badge {
+        flex: none;
+        font-size: 12px; font-weight: 900;
+        border-radius: 999px;
+        padding: 4px 10px;
+        transform: rotate(-3deg);
+      }
+      .badge.carry { background: var(--gold-btn); color: var(--gold-btn-ink); }
+      .badge.troll { background: #2b2b3a; color: #ffd7e0; }
+      .team .picks { margin-top: 12px; font-size: 14px; font-weight: 700; display: grid; gap: 6px; word-break: keep-all; }
+      .team .picks:empty { display: none; }
+      .team .picks .pick { background: var(--panel); border: 1px dashed var(--line); border-radius: 10px; padding: 8px 11px; }
+
+      .reveal .slot { animation: pop .45s cubic-bezier(.2, 1.6, .4, 1) both; }
+      .reveal .slot:nth-child(3) { animation-delay: .05s; }
+      .reveal .slot:nth-child(4) { animation-delay: .12s; }
+      .reveal .slot:nth-child(5) { animation-delay: .19s; }
+      .reveal .slot:nth-child(6) { animation-delay: .26s; }
+      .reveal .slot:nth-child(7) { animation-delay: .33s; }
+      @keyframes pop {
+        from { opacity: 0; transform: translateY(14px) scale(.94); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+
+      .result-actions { display: none; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+      .result-actions.show { display: flex; }
+      .btn-copy {
+        flex: 1 1 200px;
+        background: #5865f2;
+        color: #fff;
+        font-size: 16px;
+        box-shadow: 0 5px 0 #3945b8;
+      }
+      .btn-copy:hover { filter: brightness(1.08); }
+      .btn-reroll {
+        flex: 1 1 150px;
+        background: var(--gold-btn);
+        color: var(--gold-btn-ink);
+        font-size: 16px;
+        box-shadow: 0 5px 0 #a97a05;
+      }
+      .btn-reroll:hover { filter: brightness(1.06); }
+      .empty-note { text-align: center; color: var(--muted); font-size: 14px; margin: 14px 0 2px; word-break: keep-all; }
+
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: calc(22px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        transform: translate(-50%, 80px);
+        background: var(--ink);
+        color: var(--bg);
+        font-weight: 900;
+        font-size: 15px;
+        border-radius: 999px;
+        padding: 13px 22px;
+        box-shadow: 0 12px 30px rgba(0,0,0,.35);
+        opacity: 0;
+        pointer-events: none;
+        transition: transform .3s cubic-bezier(.2, 1.4, .4, 1), opacity .25s ease;
+        z-index: 50;
+        max-width: calc(100vw - 32px);
+        text-align: center;
+        word-break: keep-all;
+      }
+      .toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+      /* ---------- tabs ---------- */
+      .tabbar {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 6px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 17px;
+        padding: 6px;
+        margin-top: 18px;
+        box-shadow: var(--shadow);
+      }
+      .tabbar button {
+        border: 2px solid transparent;
+        background: transparent;
+        color: var(--muted);
+        border-radius: 12px;
+        padding: 10px 4px;
+        min-height: 54px;
+        font-size: 15px;
+        line-height: 1.3;
+      }
+      .tabbar button small { display: block; font-size: 12px; font-weight: 700; opacity: .85; }
+      .tabbar button.active {
+        background: var(--gold-btn);
+        color: var(--gold-btn-ink);
+        border-color: #a97a05;
+        box-shadow: 0 3px 0 #a97a05;
+      }
+      .tab-panel[hidden] { display: none; }
+      .tab-panel { margin-top: 18px; }
+      main.tab-panel { margin-top: 18px; }
+
+      .sync-banner {
+        display: none;
+        margin-top: 14px;
+        border-radius: 14px;
+        padding: 13px 16px;
+        background: var(--red-soft);
+        color: var(--red-ink);
+        font-weight: 900;
+        font-size: 14px;
+        word-break: keep-all;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .sync-banner.show { display: flex; }
+      .sync-banner span { flex: 1; min-width: 200px; }
+      .sync-banner button {
+        background: var(--panel);
+        color: var(--red-ink);
+        border-color: var(--red);
+        padding: 8px 14px;
+        min-height: 42px;
+        font-size: 14px;
+      }
+
+      /* ---------- registration ---------- */
+      .reg-form { display: flex; flex-wrap: wrap; gap: 10px; }
+      .reg-form input[type="text"] {
+        flex: 1 1 200px;
+        min-width: 0;
+        border: 2px solid var(--line);
+        border-radius: 13px;
+        background: var(--panel-2);
+        color: var(--ink);
+        font: inherit;
+        font-size: 17px;
+        font-weight: 700;
+        padding: 12px 14px;
+        min-height: 54px;
+      }
+      .reg-form input[type="text"]:focus { outline: none; border-color: var(--gold); }
+      .reg-form input[type="text"]::placeholder { color: var(--muted); font-weight: 500; }
+      .reg-form select {
+        flex: 0 1 190px;
+        font: inherit;
+        font-size: 15px;
+        font-weight: 900;
+        color: var(--ink);
+        background: var(--panel-2);
+        border: 2px solid var(--line);
+        border-radius: 13px;
+        padding: 12px 10px;
+        min-height: 54px;
+      }
+      .reg-form select:focus { outline: none; border-color: var(--gold); }
+      .btn-register {
+        flex: 1 1 150px;
+        background: var(--gold-btn);
+        color: var(--gold-btn-ink);
+        font-family: "Black Han Sans", "Noto Sans KR", sans-serif;
+        font-weight: 400;
+        font-size: 20px;
+        letter-spacing: .5px;
+        box-shadow: 0 5px 0 #a97a05;
+        min-height: 54px;
+      }
+      .btn-register:hover { filter: brightness(1.06); }
+      .btn-register:disabled { opacity: .55; cursor: wait; }
+
+      .sync-line {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
+        margin-top: 12px;
+        font-size: 13px; font-weight: 700; color: var(--muted);
+        word-break: keep-all;
+      }
+      .sync-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--warn); flex: none; }
+      .sync-dot.ok { background: var(--ok); }
+      .sync-dot.err { background: var(--red); }
+
+      .roster-head {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+        margin: 20px 0 6px;
+      }
+      .roster-head h3 {
+        margin: 0;
+        font-family: "Black Han Sans", "Noto Sans KR", sans-serif;
+        font-weight: 400;
+        font-size: 20px;
+      }
+      .roster-count {
+        font-weight: 900; font-size: 14px;
+        border-radius: 999px; padding: 3px 12px;
+        background: var(--warn-soft); color: var(--warn);
+      }
+      .roster-count.ready { background: var(--ok-soft); color: var(--ok); }
+      .roster-count.over { background: var(--blue-soft); color: var(--blue-ink); }
+
+      .roster-row {
+        display: flex; align-items: center; gap: 9px;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .roster-row:last-child { border-bottom: none; }
+      .roster-row.waiting { opacity: .62; }
+      .roster-row .r-num {
+        flex: none;
+        width: 28px; height: 28px;
+        display: grid; place-items: center;
+        border-radius: 50%;
+        background: var(--gold-soft);
+        color: var(--gold);
+        font-size: 13px; font-weight: 900;
+      }
+      .roster-row.waiting .r-num { background: var(--panel-2); color: var(--muted); }
+      .roster-row .r-name {
+        flex: 1; min-width: 0;
+        font-weight: 900; font-size: 16px;
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      }
+      .r-badge {
+        flex: none;
+        font-size: 11px; font-weight: 900;
+        border-radius: 999px; padding: 3px 9px;
+      }
+      .r-badge.in { background: var(--ok-soft); color: var(--ok); }
+      .r-badge.wait { background: var(--panel-2); color: var(--muted); border: 1px solid var(--line); }
+      .roster-row select {
+        flex: none;
+        width: 132px;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 900;
+        color: var(--ink);
+        background: var(--panel-2);
+        border: 2px solid var(--line);
+        border-radius: 10px;
+        padding: 7px 6px;
+        min-height: 42px;
+      }
+      .roster-row select:focus { outline: none; border-color: var(--gold); }
+      @media (max-width: 480px) {
+        .roster-row select { width: 112px; }
+        .r-badge { display: none; }
+      }
+      .btn-mini {
+        flex: none;
+        background: var(--panel-2);
+        color: var(--muted);
+        border-color: var(--line);
+        font-size: 13px;
+        padding: 8px 11px;
+        min-height: 42px;
+        border-radius: 10px;
+      }
+      .btn-mini:hover { color: var(--red); border-color: var(--red); }
+      .btn-mini.confirm {
+        background: var(--red);
+        color: #fff;
+        border-color: var(--red);
+      }
+      .roster-empty {
+        border: 1.5px dashed var(--line);
+        border-radius: 14px;
+        padding: 22px 16px;
+        text-align: center;
+        color: var(--muted);
+        font-weight: 700;
+        font-size: 15px;
+        word-break: keep-all;
+      }
+
+      .roster-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+      .btn-to-draw {
+        flex: 1 1 220px;
+        background: #5865f2;
+        color: #fff;
+        font-size: 17px;
+        box-shadow: 0 5px 0 #3945b8;
+        min-height: 54px;
+      }
+      .btn-to-draw:hover { filter: brightness(1.08); }
+
+      /* roster banner inside draw card */
+      .roster-banner {
+        border: 2px solid var(--line);
+        background: var(--panel-2);
+        border-radius: 15px;
+        padding: 13px 15px;
+        margin-bottom: 16px;
+      }
+      .roster-banner .rb-line {
+        font-weight: 900; font-size: 15px; word-break: keep-all;
+      }
+      .roster-banner .rb-names {
+        color: var(--muted); font-size: 13px; font-weight: 700;
+        margin-top: 3px; word-break: keep-all;
+      }
+      .roster-banner .rb-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
+      .roster-banner .rb-btns button { flex: 1 1 140px; font-size: 14px; padding: 10px 12px; min-height: 46px; }
+      .btn-load-roster { background: var(--gold-btn); color: var(--gold-btn-ink); box-shadow: 0 4px 0 #a97a05; }
+
+      /* ---------- history ---------- */
+      .history-list { display: grid; gap: 14px; }
+      .history-item {
+        border: 2px solid var(--line);
+        border-radius: 16px;
+        padding: 15px 16px 13px;
+        background: var(--panel-2);
+      }
+      .history-head {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+        margin-bottom: 10px;
+      }
+      .history-when { font-weight: 900; font-size: 15px; }
+      .history-mode {
+        font-size: 12px; font-weight: 900;
+        border-radius: 999px; padding: 3px 10px;
+        background: var(--gold-soft); color: var(--gold);
+      }
+      .history-diff { font-size: 13px; font-weight: 700; color: var(--muted); }
+      .history-teams {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .history-team { border-radius: 12px; padding: 11px 12px; border: 1.5px solid; min-width: 0; }
+      .history-team.blue { background: var(--blue-soft); border-color: var(--blue); }
+      .history-team.red { background: var(--red-soft); border-color: var(--red); }
+      .history-team h4 { margin: 0 0 7px; font-size: 15px; font-weight: 900; }
+      .history-team.blue h4 { color: var(--blue-ink); }
+      .history-team.red h4 { color: var(--red-ink); }
+      .history-team ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
+      .history-team li { font-size: 14px; font-weight: 700; word-break: keep-all; }
+      .history-team li .h-pos { color: var(--muted); font-size: 12px; font-weight: 900; margin-right: 5px; }
+      .history-team li .h-tier { color: var(--muted); font-size: 12px; font-weight: 900; }
+      .history-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+      .history-actions button { font-size: 13px; padding: 9px 13px; min-height: 44px; }
+
+      footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 22px; word-break: keep-all; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .reveal .slot, textarea.shake { animation: none; }
+        .toast, .meter > div, .balance-bar > div, button { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <h1>오늘 밤, 누가 캐리하고<br />누가 던질 것인가</h1>
+        <p>각자 이름이랑 티어 등록하면 다 같이 같은 명단을 본다. 10명 모이면 버튼 한 번으로 블루팀·레드팀에 포지션까지 착착.</p>
+        <div class="badges">
+          <span>✋ 다 같이 참가 등록</span>
+          <span>🔵 블루팀 5명</span>
+          <span>🔴 레드팀 5명</span>
+          <span>⚖️ 티어 밸런스</span>
+          <span>🕘 뽑기 이력 공유</span>
+        </div>
+      </header>
+
+      <nav class="tabbar" role="tablist" aria-label="메뉴">
+        <button type="button" role="tab" id="tab-register" aria-selected="true" aria-controls="panel-register" class="active">✋ 참가 등록<small id="tab-register-sub">이름 넣고 신청</small></button>
+        <button type="button" role="tab" id="tab-draw" aria-selected="false" aria-controls="panel-draw">🎮 팀 뽑기<small>밸런스 · 랜덤</small></button>
+        <button type="button" role="tab" id="tab-history" aria-selected="false" aria-controls="panel-history">🕘 이력<small id="tab-history-sub">지난 대진표</small></button>
+      </nav>
+
+      <div class="sync-banner" id="sync-banner" role="alert">
+        <span id="sync-banner-text">⚠️ 공유 명단에 연결이 안 됐어. 인터넷 확인하고 다시 시도해줘.</span>
+        <button type="button" id="sync-retry">🔄 다시 연결</button>
+      </div>
+
+      <section class="card tab-panel" id="panel-register" role="tabpanel" aria-labelledby="tab-register">
+        <h2>✋ 참가 등록</h2>
+        <p class="sub">자기 이름이랑 티어를 넣고 등록하면, 이 링크를 연 모두가 같은 명단에서 바로 볼 수 있어. 먼저 등록한 10명이 출전, 그 뒤는 대기야.</p>
+
+        <form class="reg-form" id="reg-form">
+          <input type="text" id="reg-name" maxlength="24" autocomplete="off" placeholder="내 이름 (예: 홍길동)" aria-label="내 이름" />
+          <select id="reg-tier" aria-label="내 티어"></select>
+          <button type="submit" class="btn-register" id="reg-btn">✋ 참가 등록</button>
+        </form>
+
+        <div class="sync-line" aria-live="polite">
+          <span class="sync-dot" id="sync-dot"></span>
+          <span id="sync-text">공유 명단 불러오는 중…</span>
+        </div>
+
+        <div class="roster-head">
+          <h3>등록 명단</h3>
+          <span class="roster-count" id="roster-count">0/10명</span>
+          <span class="hint" style="margin:0" id="roster-note">10명 모이면 팀 뽑기로 넘어가자.</span>
+        </div>
+        <div id="roster-list"></div>
+
+        <div class="roster-actions">
+          <button type="button" class="btn-to-draw" id="to-draw-btn">🎮 이 명단으로 팀 뽑기 →</button>
+          <button type="button" class="btn-ghost" id="roster-refresh-btn">🔄 명단 새로고침</button>
+          <button type="button" class="btn-ghost" id="roster-clear-btn">🧹 명단 전체 비우기</button>
+        </div>
+        <p class="hint">티어를 잘못 골랐으면 명단에서 바로 바꾸면 돼. 이름 옆 삭제 버튼으로 취소도 가능해. 다른 사람이 등록하면 몇 초 안에 자동으로 떠.</p>
+      </section>
+
+      <main class="grid tab-panel" id="panel-draw" role="tabpanel" aria-labelledby="tab-draw" hidden>
+        <section class="card" aria-labelledby="input-title">
+          <h2 id="input-title">참가자 명단</h2>
+          <p class="sub">한 줄에 한 명씩, 딱 10명. 이름 뒤에 티어를 붙이면 밸런스 계산에 써먹어. 예) 홍길동 골드2, 김철수 다이아 3</p>
+
+          <div class="roster-banner">
+            <div class="rb-line" id="rb-line">✋ 공유 등록 명단 불러오는 중…</div>
+            <div class="rb-names" id="rb-names"></div>
+            <div class="rb-btns">
+              <button type="button" class="btn-load-roster" id="load-roster-btn">📥 등록 명단 불러오기</button>
+              <button type="button" class="btn-ghost" id="go-register-btn">✋ 참가 등록하러 가기</button>
+            </div>
+          </div>
+
+          <div class="mode-toggle" role="group" aria-label="뽑기 방식">
+            <button type="button" id="mode-balance" class="active" aria-pressed="true">⚖️ 티어 밸런스<small>전력 맞춰서 나눠줘</small></button>
+            <button type="button" id="mode-random" aria-pressed="false">🎲 완전 랜덤<small>운빨 앞에선 평등</small></button>
+          </div>
+
+          <label class="field-label" for="names">이름 입력</label>
+          <textarea id="names" rows="10" autocomplete="off" spellcheck="false"
+            placeholder="예시)&#10;페이커꿈나무 챌린저&#10;탑신병자 다이아2&#10;정글차이 플레3&#10;미드오픈 에메랄드1&#10;원딜원툴 골드2&#10;서폿장인 실버1&#10;트롤왕 브론즈4&#10;캐리머신 마스터&#10;멘탈갑 골드4&#10;협곡주민 실버3"></textarea>
+
+          <div class="status short" id="status" aria-live="polite">
+            <span class="count" id="count">0/10</span>
+            <span id="status-text">아직 10명 부족해! 협곡이 텅 비었어 😱</span>
+          </div>
+          <div class="meter" aria-hidden="true"><div id="meter-fill"></div></div>
+          <div class="chips" id="chips" aria-hidden="true"></div>
+
+          <details class="tier-editor" id="tier-editor">
+            <summary class="te-head">
+              <span class="te-title">🏅 티어 조정</span>
+              <span class="te-note" id="te-note">이름만 넣었으면 여기서 골라줘. 언랭은 골드 4로 계산해.</span>
+            </summary>
+            <div id="tier-rows"></div>
+          </details>
+
+          <div class="btn-row">
+            <button type="button" class="btn-draw" id="draw-btn">⚖️ 밸런스 뽑기</button>
+          </div>
+          <div class="btn-row" style="margin-top:10px">
+            <button type="button" class="btn-ghost" id="sample-btn">🧪 테스트용 10명 채우기</button>
+            <button type="button" class="btn-ghost" id="clear-btn">🧹 다 지우기</button>
+          </div>
+          <p class="hint" id="mode-hint">밸런스 모드: 티어 점수로 팀 총전력과 라인 맞대결까지 최대한 비슷하게 나눠줘. 다시 뽑으면 비슷하게 균형 잡힌 다른 조합이 나와.</p>
+        </section>
+
+        <section class="card" aria-labelledby="result-title">
+          <h2 id="result-title">오늘의 대진표</h2>
+          <p class="sub" id="result-sub">아직 안 뽑혔어. 왼쪽에 10명 채우고 운명의 버튼을 눌러봐.</p>
+          <p class="verdict" id="verdict" aria-live="polite"></p>
+
+          <div class="balance-box" id="balance-box" aria-live="polite">
+            <div class="balance-scores">
+              <span class="bs-blue">🔵 블루 전투력 <span id="bs-blue-num">0</span><small id="bs-blue-avg"></small></span>
+              <span class="bs-red">🔴 레드 전투력 <span id="bs-red-num">0</span><small id="bs-red-avg"></small></span>
+            </div>
+            <div class="balance-bar" aria-hidden="true">
+              <div class="bb-blue" id="bb-blue" style="width:50%"></div>
+              <div class="bb-red" id="bb-red" style="width:50%"></div>
+            </div>
+            <div class="balance-grade" id="balance-grade"></div>
+          </div>
+
+          <div class="teams" id="teams">
+            <div class="team blue" id="team-blue"></div>
+            <div class="vs-badge" aria-hidden="true">VS</div>
+            <div class="team red" id="team-red"></div>
+          </div>
+
+          <div class="result-actions" id="result-actions">
+            <button type="button" class="btn-reroll" id="reroll-btn">🔀 다시 뽑기</button>
+            <button type="button" class="btn-copy" id="copy-btn">📋 디스코드용 결과 복사</button>
+          </div>
+          <p class="empty-note" id="empty-note">복사 버튼 누르면 티어랑 전투력까지 정리해서 디스코드에 바로 붙여넣을 수 있어.</p>
+        </section>
+      </main>
+
+      <section class="card tab-panel" id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
+        <h2>🕘 뽑기 이력</h2>
+        <p class="sub">팀을 뽑을 때마다 여기에 자동으로 저장돼. 이 링크를 연 모두가 같은 이력을 볼 수 있어.</p>
+        <div class="history-list" id="history-list"></div>
+        <div class="roster-actions">
+          <button type="button" class="btn-ghost" id="history-refresh-btn">🔄 이력 새로고침</button>
+        </div>
+      </section>
+
+      <footer>⚖️ 밸런스 모드는 티어 점수로 전력을 맞춰요. 그래도 지면 그건 실력… 아니, 운명입니다.</footer>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (function () {
+        var POSITIONS = [
+          { name: "탑", emoji: "🗡️" },
+          { name: "정글", emoji: "🌲" },
+          { name: "미드", emoji: "🔮" },
+          { name: "원딜", emoji: "🏹" },
+          { name: "서폿", emoji: "🛡️" }
+        ];
+
+        // 티어 점수: 위 티어일수록 격차가 커지게 비선형으로 잡았다.
+        // 디비전 1단계 = +18점 (4가 제일 낮고 1이 제일 높음)
+        var TIERS = {
+          unranked:    { label: "언랭",       short: "언랭",   emoji: "❓", score: 460,  divisions: false, color: "#8a94a6" },
+          iron:        { label: "아이언",     short: "아이언", emoji: "⛓️", score: 100,  divisions: true,  color: "#7d8590" },
+          bronze:      { label: "브론즈",     short: "브론즈", emoji: "🥉", score: 210,  divisions: true,  color: "#b0793f" },
+          silver:      { label: "실버",       short: "실버",   emoji: "🥈", score: 330,  divisions: true,  color: "#8496ad" },
+          gold:        { label: "골드",       short: "골드",   emoji: "🥇", score: 460,  divisions: true,  color: "#c9920a" },
+          platinum:    { label: "플래티넘",   short: "플레",   emoji: "🩵", score: 610,  divisions: true,  color: "#1d9db4" },
+          emerald:     { label: "에메랄드",   short: "에메",   emoji: "💚", score: 780,  divisions: true,  color: "#0da678" },
+          diamond:     { label: "다이아몬드", short: "다이아", emoji: "💎", score: 980,  divisions: true,  color: "#4a7de0" },
+          master:      { label: "마스터",     short: "마스터", emoji: "🟣", score: 1220, divisions: false, color: "#a855f7" },
+          grandmaster: { label: "그랜드마스터", short: "그마", emoji: "🔺", score: 1500, divisions: false, color: "#e0443a" },
+          challenger:  { label: "챌린저",     short: "챌린저", emoji: "🏆", score: 1800, divisions: false, color: "#d97706" }
+        };
+        var TIER_ORDER = ["challenger", "grandmaster", "master", "diamond", "emerald", "platinum", "gold", "silver", "bronze", "iron"];
+
+        var TIER_ALIASES = {
+          "아이언": "iron", "브론즈": "bronze", "실버": "silver", "골드": "gold",
+          "플래티넘": "platinum", "플레": "platinum", "플래": "platinum",
+          "에메랄드": "emerald", "에메": "emerald",
+          "다이아몬드": "diamond", "다이아": "diamond",
+          "그랜드마스터": "grandmaster", "그마": "grandmaster",
+          "마스터": "master", "챌린저": "challenger",
+          "언랭크": "unranked", "언랭": "unranked",
+          "iron": "iron", "bronze": "bronze", "silver": "silver", "gold": "gold",
+          "platinum": "platinum", "emerald": "emerald", "diamond": "diamond",
+          "grandmaster": "grandmaster", "master": "master", "challenger": "challenger",
+          "unranked": "unranked"
+        };
+        var TIER_SHORT_KO = { "아": "iron", "브": "bronze", "실": "silver", "골": "gold", "플": "platinum", "에": "emerald", "다": "diamond" };
+        var TIER_SHORT_EN = { "i": "iron", "b": "bronze", "s": "silver", "g": "gold", "p": "platinum", "e": "emerald", "d": "diamond", "m": "master", "gm": "grandmaster", "c": "challenger" };
+
+        var CARRY_LINES = [
+          "오늘은 이분 등에 업혀 갑니다",
+          "허리 나갈 준비 완료",
+          "팀의 희망, 본인은 부담",
+          "1대9 하러 왔습니다",
+          "이분만 믿고 누워 갑니다"
+        ];
+        var TROLL_LINES = [
+          "와드 대신 본인 목숨 박을 예정",
+          "다이브 각만 재는 중",
+          "서렌 투표 1번 주자",
+          "적이 제일 좋아하는 우리 팀원",
+          "오늘도 협곡 관광 예정"
+        ];
+        var VERDICTS = [
+          "🔥 운명의 대진표가 떴다!",
+          "⚔️ 이건 못 참지, 바로 시작하자!",
+          "🎲 주사위는 던져졌다!",
+          "😱 한쪽은 웃고 한쪽은 울 대진표!",
+          "🏆 오늘 밤 전설이 탄생한다 (아마도)"
+        ];
+        var SHORT_LINES = [
+          "협곡이 텅 비었어 😱",
+          "이 인원으론 서렌도 못 해 😂",
+          "봇전 할 거야? 사람 더 불러와!",
+          "관전석만 가득 차겠네 👀"
+        ];
+        var SAMPLE = [
+          "페이커꿈나무 챌린저", "탑신병자 다이아2", "정글차이 플레3", "미드오픈 에메랄드1",
+          "원딜원툴 골드2", "서폿장인 실버1", "트롤왕 브론즈4", "캐리머신 마스터",
+          "멘탈갑 골드4", "협곡주민 실버3"
+        ];
+
+        var textarea = document.getElementById("names");
+        var statusEl = document.getElementById("status");
+        var countEl = document.getElementById("count");
+        var statusText = document.getElementById("status-text");
+        var meterFill = document.getElementById("meter-fill");
+        var chipsEl = document.getElementById("chips");
+        var drawBtn = document.getElementById("draw-btn");
+        var verdictEl = document.getElementById("verdict");
+        var resultSub = document.getElementById("result-sub");
+        var actionsEl = document.getElementById("result-actions");
+        var emptyNote = document.getElementById("empty-note");
+        var toastEl = document.getElementById("toast");
+        var teamsEl = document.getElementById("teams");
+        var tierEditorEl = document.getElementById("tier-editor");
+        var tierRowsEl = document.getElementById("tier-rows");
+        var modeHintEl = document.getElementById("mode-hint");
+        var balanceBoxEl = document.getElementById("balance-box");
+
+        var mode = "balance"; // "balance" | "random"
+        var hasDrawn = false;
+        var lastCopyText = "";
+        var lastSplitKey = "";
+        var toastTimer = null;
+        var scrambleTimer = null;
+        var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        /* ---------- 티어 파싱 ---------- */
+
+        function makePlayer(name, tierId, division, idx) {
+          var info = TIERS[tierId];
+          var div = info.divisions ? (division || 4) : 0;
+          return {
+            idx: idx,
+            name: name,
+            tierId: tierId,
+            division: div,
+            score: info.score + (info.divisions ? (4 - div) * 18 : 0)
+          };
+        }
+
+        function cleanName(s) {
+          return s.replace(/[\s\/\-:()\[\]]+$/, "").trim();
+        }
+
+        // "홍길동 골드2" / "홍길동/다이아 3" / "홍길동 (플레4)" / "홍길동 G2" / "홍길동" 전부 받는다
+        function parsePlayer(token, idx) {
+          var t = token.trim();
+          var m = null, tierId = null, division = null, name = null;
+
+          var longTier = "(아이언|브론즈|실버|골드|플래티넘|플레|플래|에메랄드|에메|다이아몬드|다이아|그랜드마스터|그마|마스터|챌린저|언랭크|언랭|iron|bronze|silver|gold|platinum|emerald|diamond|grandmaster|master|challenger|unranked)";
+          // 구분자 + 티어 (+디비전)
+          m = t.match(new RegExp("^(.*?)[\\s\\/\\-:()\\[\\]]+" + longTier + "\\s*([1-4])?\\s*[\\)\\]]?$", "i"));
+          if (!m) {
+            // 구분자 없이 티어+디비전 (예: 홍길동골드2)
+            m = t.match(new RegExp("^(.*?)" + longTier + "\\s*([1-4])\\s*[\\)\\]]?$", "i"));
+          }
+          if (m && cleanName(m[1])) {
+            name = cleanName(m[1]);
+            tierId = TIER_ALIASES[m[2].toLowerCase()];
+            division = m[3] ? parseInt(m[3], 10) : null;
+          }
+
+          if (!tierId) {
+            // 한글 한 글자 약어 + 디비전 (예: 골2, 다3)
+            m = t.match(/^(.*?)[\s\/\-:()\[\]]*(아|브|실|골|플|에|다)\s*([1-4])\s*[\)\]]?$/);
+            if (m && cleanName(m[1])) {
+              name = cleanName(m[1]);
+              tierId = TIER_SHORT_KO[m[2]];
+              division = parseInt(m[3], 10);
+            }
+          }
+
+          if (!tierId) {
+            // 영문 약어 (예: G2, D1, GM, M, C)
+            m = t.match(/^(.*?)[\s\/\-:()\[\]]+(gm|m|c)\s*([1-4])?\s*[\)\]]?$/i) ||
+                t.match(/^(.*?)[\s\/\-:()\[\]]*(gm|[ibsgped])\s*([1-4])\s*[\)\]]?$/i);
+            if (m && cleanName(m[1])) {
+              name = cleanName(m[1]);
+              tierId = TIER_SHORT_EN[m[2].toLowerCase()];
+              division = m[3] ? parseInt(m[3], 10) : null;
+            }
+          }
+
+          if (!tierId) {
+            name = t;
+            tierId = "unranked";
+            division = null;
+          }
+          return makePlayer(name, tierId, division, idx);
+        }
+
+        function parsePlayers() {
+          return textarea.value
+            .split(/[\n,;]+/)
+            .map(function (s) { return s.trim(); })
+            .filter(function (s) { return s.length > 0; })
+            .map(function (token, i) { return parsePlayer(token, i); });
+        }
+
+        function tierLabel(player) {
+          var info = TIERS[player.tierId];
+          return info.divisions ? info.short + " " + player.division : info.short;
+        }
+
+        function tierFullLabel(player) {
+          var info = TIERS[player.tierId];
+          return info.divisions ? info.label + " " + player.division : info.label;
+        }
+
+        function serializePlayer(player) {
+          if (player.tierId === "unranked") return player.name;
+          return player.name + " " + tierFullLabel(player);
+        }
+
+        function teamScore(members) {
+          return members.reduce(function (sum, p) { return sum + p.score; }, 0);
+        }
+
+        // 평균 점수를 가장 가까운 티어 표기로 되돌린다
+        function avgTierLabel(avg) {
+          var best = null, bestDiff = Infinity;
+          TIER_ORDER.forEach(function (tierId) {
+            var info = TIERS[tierId];
+            var divs = info.divisions ? [1, 2, 3, 4] : [0];
+            divs.forEach(function (div) {
+              var s = info.score + (info.divisions ? (4 - div) * 18 : 0);
+              var diff = Math.abs(s - avg);
+              if (diff < bestDiff) {
+                bestDiff = diff;
+                best = info.divisions ? info.short + " " + div : info.short;
+              }
+            });
+          });
+          return best;
+        }
+
+        function balanceGrade(diffPct) {
+          if (diffPct <= 1.5) return { label: "황금 밸런스", line: "⚖️ 황금 밸런스! 이건 진짜 못 참지" };
+          if (diffPct <= 4) return { label: "팽팽한 밸런스", line: "⚖️ 팽팽한 밸런스, 실력으로 승부다" };
+          if (diffPct <= 8) return { label: "살짝 기울음", line: "⚖️ 살짝 기울었지만 뒤집기 충분해" };
+          if (diffPct <= 15) return { label: "한쪽이 좀 셈", line: "⚠️ 한쪽이 좀 세다… 언더독의 반란을 기대해" };
+          return { label: "전력 차 큼", line: "😱 전력 차 실화? 이기면 전설이다" };
+        }
+
+        /* ---------- 공용 ---------- */
+
+        function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+        function shuffle(arr) {
+          var a = arr.slice();
+          for (var i = a.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var t = a[i]; a[i] = a[j]; a[j] = t;
+          }
+          return a;
+        }
+
+        function toast(msg) {
+          toastEl.textContent = msg;
+          toastEl.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2600);
+        }
+
+        function escapeHtml(s) {
+          return String(s).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        }
+
+        function fmt(n) { return n.toLocaleString("ko-KR"); }
+
+        /* ---------- 티어 선택 UI ---------- */
+
+        var tierOptionsHtml = (function () {
+          var html = '<option value="unranked-0">❓ 언랭 (골드 취급)</option>';
+          TIER_ORDER.forEach(function (tierId) {
+            var info = TIERS[tierId];
+            if (info.divisions) {
+              [1, 2, 3, 4].forEach(function (div) {
+                html += '<option value="' + tierId + "-" + div + '">' + info.emoji + " " + info.label + " " + div + "</option>";
+              });
+            } else {
+              html += '<option value="' + tierId + '-0">' + info.emoji + " " + info.label + "</option>";
+            }
+          });
+          return html;
+        })();
+
+        function renderTierEditor(players) {
+          if (mode !== "balance") { tierEditorEl.hidden = true; return; }
+          tierEditorEl.hidden = false;
+          var unrankedCount = players.filter(function (p) { return p.tierId === "unranked"; }).length;
+          document.getElementById("te-note").textContent = players.length === 0
+            ? "이름만 넣었으면 여기서 골라줘. 언랭은 골드 4로 계산해."
+            : unrankedCount > 0
+              ? "언랭 " + unrankedCount + "명은 골드 4로 계산 중 · 눌러서 조정"
+              : "전원 티어 입력 완료 · 눌러서 조정";
+          if (players.length === 0) {
+            tierRowsEl.innerHTML = '<div class="te-empty">이름을 넣으면 사람마다 티어를 고를 수 있어. 이름 뒤에 "골드2"처럼 붙여도 자동으로 인식해.</div>';
+            return;
+          }
+          tierRowsEl.innerHTML = players.slice(0, 10).map(function (p, i) {
+            return '<div class="te-row">' +
+              '<span class="te-num">' + (i + 1) + "</span>" +
+              '<span class="te-name">' + escapeHtml(p.name) + "</span>" +
+              '<select data-player-idx="' + i + '" aria-label="' + escapeHtml(p.name) + ' 티어">' + tierOptionsHtml + "</select>" +
+              "</div>";
+          }).join("");
+          var selects = tierRowsEl.querySelectorAll("select");
+          players.slice(0, 10).forEach(function (p, i) {
+            selects[i].value = p.tierId + "-" + p.division;
+          });
+        }
+
+        tierRowsEl.addEventListener("change", function (e) {
+          var select = e.target;
+          if (!select || select.tagName !== "SELECT") return;
+          var idx = parseInt(select.getAttribute("data-player-idx"), 10);
+          var parts = select.value.split("-");
+          var players = parsePlayers();
+          if (!players[idx]) return;
+          players[idx] = makePlayer(players[idx].name, parts[0], parseInt(parts[1], 10) || null, idx);
+          textarea.value = players.map(serializePlayer).join("\n");
+          updateStatus();
+        });
+
+        /* ---------- 상태 표시 ---------- */
+
+        function updateStatus() {
+          var players = parsePlayers();
+          var n = players.length;
+          countEl.textContent = n + "/10";
+          meterFill.style.width = Math.min(n, 10) * 10 + "%";
+
+          statusEl.className = "status " + (n < 10 ? "short" : n === 10 ? "ready" : "over");
+          if (n < 10) {
+            statusText.textContent = "아직 " + (10 - n) + "명 부족해! " + SHORT_LINES[Math.min(n, SHORT_LINES.length - 1)];
+          } else if (n === 10) {
+            statusText.textContent = mode === "balance"
+              ? "10명 완성! 티어 확인하고 밸런스 뽑기 🔥"
+              : "10명 완성! 뽑을 준비 끝 🔥";
+          } else {
+            statusText.textContent = (n - 10) + "명 초과! " + (n - 10) + "명은 관전석으로 보내줘 👀";
+          }
+
+          chipsEl.innerHTML = players.map(function (p, i) {
+            return '<span class="chip' + (i >= 10 ? " extra" : "") + '"><b>' + (i + 1) + "</b>" +
+              escapeHtml(p.name) +
+              '<span class="chip-tier">' + TIERS[p.tierId].emoji + " " + escapeHtml(tierLabel(p)) + "</span></span>";
+          }).join("");
+
+          renderTierEditor(players);
+        }
+
+        /* ---------- 모드 ---------- */
+
+        function setMode(next) {
+          mode = next;
+          var balanceBtn = document.getElementById("mode-balance");
+          var randomBtn = document.getElementById("mode-random");
+          balanceBtn.classList.toggle("active", mode === "balance");
+          randomBtn.classList.toggle("active", mode === "random");
+          balanceBtn.setAttribute("aria-pressed", mode === "balance" ? "true" : "false");
+          randomBtn.setAttribute("aria-pressed", mode === "random" ? "true" : "false");
+          modeHintEl.textContent = mode === "balance"
+            ? "밸런스 모드: 티어 점수로 팀 총전력과 라인 맞대결까지 최대한 비슷하게 나눠줘. 다시 뽑으면 비슷하게 균형 잡힌 다른 조합이 나와."
+            : "랜덤 모드: 티어고 뭐고 운빨로 섞어. 한쪽에 챌린저가 몰려도 그건 운명.";
+          if (!hasDrawn) {
+            drawBtn.textContent = mode === "balance" ? "⚖️ 밸런스 뽑기" : "🎲 팀 뽑기";
+          }
+          updateStatus();
+        }
+
+        document.getElementById("mode-balance").addEventListener("click", function () { setMode("balance"); });
+        document.getElementById("mode-random").addEventListener("click", function () { setMode("random"); });
+
+        /* ---------- 결과 렌더링 ---------- */
+
+        function slotHtml(pos, player, badge, tagline) {
+          if (!player) {
+            return '<div class="slot"><span class="pos">' + pos.emoji + " " + pos.name + '</span>' +
+              '<div class="who"><div class="name empty">???</div></div></div>';
+          }
+          var info = TIERS[player.tierId];
+          var meta = '<span class="tier" style="color:' + info.color + '">' + info.emoji + " " + escapeHtml(tierLabel(player)) + "</span>";
+          if (tagline) meta += " · " + escapeHtml(tagline);
+          var badgeHtml = badge ? '<span class="badge ' + badge.cls + '">' + badge.label + "</span>" : "";
+          return '<div class="slot"><span class="pos">' + pos.emoji + " " + pos.name + '</span>' +
+            '<div class="who"><div class="name">' + escapeHtml(player.name) + '</div>' +
+            '<div class="meta">' + meta + "</div></div>" + badgeHtml + "</div>";
+        }
+
+        function renderEmpty() {
+          ["blue", "red"].forEach(function (side) {
+            var el = document.getElementById("team-" + side);
+            el.innerHTML = "<h3>" + (side === "blue" ? "🔵 블루팀" : "🔴 레드팀") + "</h3>" +
+              '<div class="team-score">전투력은 뽑고 나서 공개</div>' +
+              POSITIONS.map(function (pos) { return slotHtml(pos, null, null, ""); }).join("");
+          });
+        }
+
+        function buildTeam(members) {
+          var carryIdx, trollIdx;
+          if (mode === "balance") {
+            // 밸런스 모드: 최고 티어 = 캐리 후보, 최저 티어 = 트롤 후보
+            var maxScore = Math.max.apply(null, members.map(function (p) { return p.score; }));
+            var minScore = Math.min.apply(null, members.map(function (p) { return p.score; }));
+            var carryPool = members.map(function (p, i) { return i; }).filter(function (i) { return members[i].score === maxScore; });
+            carryIdx = pick(carryPool);
+            var trollPool = members.map(function (p, i) { return i; }).filter(function (i) { return members[i].score === minScore && i !== carryIdx; });
+            if (trollPool.length === 0) {
+              trollPool = members.map(function (p, i) { return i; }).filter(function (i) { return i !== carryIdx; });
+            }
+            trollIdx = pick(trollPool);
+          } else {
+            var order = shuffle([0, 1, 2, 3, 4]);
+            carryIdx = order[0];
+            trollIdx = order[1];
+          }
+          return {
+            members: members,
+            score: teamScore(members),
+            carry: members[carryIdx],
+            carryLine: pick(CARRY_LINES),
+            troll: members[trollIdx],
+            trollLine: pick(TROLL_LINES),
+            carryIdx: carryIdx,
+            trollIdx: trollIdx
+          };
+        }
+
+        function renderTeam(elId, title, team, showScore) {
+          var el = document.getElementById(elId);
+          var scoreLine = showScore
+            ? "전투력 " + fmt(team.score) + " · 평균 " + avgTierLabel(team.score / 5)
+            : "전투력 계산 중…";
+          var html = "<h3>" + title + '</h3><div class="team-score">' + scoreLine + "</div>";
+          team.members.forEach(function (player, i) {
+            var badge = null, tagline = "";
+            if (i === team.carryIdx) { badge = { cls: "carry", label: "👑 캐리 후보" }; tagline = team.carryLine; }
+            if (i === team.trollIdx) { badge = { cls: "troll", label: "🤡 트롤 후보" }; tagline = team.trollLine; }
+            html += slotHtml(POSITIONS[i], player, badge, tagline);
+          });
+          if (team.carryIdx >= 0) {
+            html += '<div class="picks">' +
+              '<div class="pick">👑 캐리 후보: <b>' + escapeHtml(team.carry.name) + "</b> (" + escapeHtml(tierLabel(team.carry)) + ") — " + escapeHtml(team.carryLine) + "</div>" +
+              '<div class="pick">🤡 트롤 후보: <b>' + escapeHtml(team.troll.name) + "</b> (" + escapeHtml(tierLabel(team.troll)) + ") — " + escapeHtml(team.trollLine) + "</div>" +
+              "</div>";
+          }
+          el.innerHTML = html;
+        }
+
+        function renderBalance(blue, red) {
+          var total = blue.score + red.score;
+          var diffPct = Math.abs(blue.score - red.score) / (total / 2) * 100;
+          var grade = balanceGrade(diffPct);
+          document.getElementById("bs-blue-num").textContent = fmt(blue.score);
+          document.getElementById("bs-red-num").textContent = fmt(red.score);
+          document.getElementById("bs-blue-avg").textContent = "평균 " + avgTierLabel(blue.score / 5);
+          document.getElementById("bs-red-avg").textContent = "평균 " + avgTierLabel(red.score / 5);
+          document.getElementById("bb-blue").style.width = (blue.score / total * 100) + "%";
+          document.getElementById("bb-red").style.width = (red.score / total * 100) + "%";
+          document.getElementById("balance-grade").textContent =
+            grade.line + " (전력 차 " + diffPct.toFixed(1) + "%)";
+          balanceBoxEl.classList.add("show");
+          return { diffPct: diffPct, grade: grade };
+        }
+
+        function teamCopyLines(emoji, title, team) {
+          var lines = [emoji + " **" + title + "** (전투력 " + fmt(team.score) + " · 평균 " + avgTierLabel(team.score / 5) + ")"];
+          team.members.forEach(function (player, i) {
+            var mark = "";
+            if (i === team.carryIdx) mark = " 👑";
+            if (i === team.trollIdx) mark = " 🤡";
+            lines.push(POSITIONS[i].emoji + " " + POSITIONS[i].name + " - " + player.name +
+              " (" + TIERS[player.tierId].emoji + " " + tierLabel(player) + ")" + mark);
+          });
+          lines.push("👑 캐리 후보: **" + team.carry.name + "** (" + team.carryLine + ")");
+          lines.push("🤡 트롤 후보: **" + team.troll.name + "** (" + team.trollLine + ")");
+          return lines;
+        }
+
+        /* ---------- 밸런스 분배 ---------- */
+
+        // 모든 5:5 조합(126가지)을 다 따져서, 팀 총전력 차 + 라인별 티어 차가
+        // 가장 작은 조합들 중에서 랜덤으로 하나 고른다. 그래서 다시 뽑아도
+        // 밸런스는 유지되면서 조합은 바뀐다.
+        function balancedSplit(players) {
+          var candidates = [];
+
+          function bestPairing(blue, red) {
+            var best = null, bestCost = Infinity;
+            var used = [false, false, false, false, false];
+            var current = [];
+            (function permute() {
+              if (current.length === 5) {
+                var laneDiff = 0;
+                for (var i = 0; i < 5; i++) laneDiff += Math.abs(blue[i].score - current[i].score);
+                if (laneDiff < bestCost) { bestCost = laneDiff; best = current.slice(); }
+                return;
+              }
+              for (var j = 0; j < 5; j++) {
+                if (used[j]) continue;
+                used[j] = true;
+                current.push(red[j]);
+                permute();
+                current.pop();
+                used[j] = false;
+              }
+            })();
+            return { red: best, laneDiff: bestCost };
+          }
+
+          // 0번 선수를 블루에 고정해서 거울 조합 중복 제거
+          var rest = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+          (function choose(start, chosen) {
+            if (chosen.length === 4) {
+              var blueIdx = [0].concat(chosen);
+              var redIdx = rest.filter(function (i) { return chosen.indexOf(i) === -1; });
+              var blue = blueIdx.map(function (i) { return players[i]; });
+              var red = redIdx.map(function (i) { return players[i]; });
+              var totalDiff = Math.abs(teamScore(blue) - teamScore(red));
+              var pairing = bestPairing(blue, red);
+              candidates.push({
+                blue: blue,
+                red: pairing.red,
+                key: blueIdx.slice().sort(function (a, b) { return a - b; }).join(","),
+                cost: totalDiff * 3 + pairing.laneDiff
+              });
+              return;
+            }
+            for (var i = start; i < rest.length; i++) {
+              chosen.push(rest[i]);
+              choose(i + 1, chosen);
+              chosen.pop();
+            }
+          })(0, []);
+
+          candidates.sort(function (a, b) { return a.cost - b.cost; });
+          var threshold = candidates[0].cost + 90;
+          var pool = candidates.filter(function (c) { return c.cost <= threshold; }).slice(0, 12);
+          var fresh = pool.filter(function (c) { return c.key !== lastSplitKey; });
+          var chosenSplit = pick(fresh.length > 0 ? fresh : pool);
+          lastSplitKey = chosenSplit.key;
+
+          // 라인 라벨(탑/정글/…)은 양 팀 같은 순서로 섞어서 맞대결 쌍 유지
+          var laneOrder = shuffle([0, 1, 2, 3, 4]);
+          var blueMembers = laneOrder.map(function (i) { return chosenSplit.blue[i]; });
+          var redMembers = laneOrder.map(function (i) { return chosenSplit.red[i]; });
+          if (Math.random() < 0.5) {
+            var tmp = blueMembers; blueMembers = redMembers; redMembers = tmp;
+          }
+          return { blue: blueMembers, red: redMembers };
+        }
+
+        /* ---------- 공유 명단 · 이력 (Supabase) ---------- */
+
+        var SUPABASE_URL = "https://mkwhzfrtehpwqtsynosg.supabase.co";
+        var SUPABASE_KEY = "sb_publishable_2QWl1mNxye30kCvhfv7a3w_kY2UXXeu";
+
+        var participants = []; // [{id, name, tier, created_at}]
+        var drawHistory = [];  // [{id, result, created_at}]
+        var participantsJson = "";
+        var historyJson = "";
+        var syncOk = null; // null=연결 중, true=정상, false=실패
+        var lastSyncAt = null;
+        var rosterLoadedOnce = false;
+        var confirmTimers = {};
+
+        function sbFetch(path, options) {
+          options = options || {};
+          var headers = {
+            "apikey": SUPABASE_KEY,
+            "Authorization": "Bearer " + SUPABASE_KEY
+          };
+          if (options.body) headers["Content-Type"] = "application/json";
+          if (options.prefer) headers["Prefer"] = options.prefer;
+          return fetch(SUPABASE_URL + "/rest/v1/" + path, {
+            method: options.method || "GET",
+            headers: headers,
+            body: options.body ? JSON.stringify(options.body) : undefined
+          }).then(function (res) {
+            if (!res.ok) {
+              return res.text().then(function (text) {
+                throw new Error("HTTP " + res.status + (text ? " " + text.slice(0, 160) : ""));
+              });
+            }
+            if (res.status === 204) return null;
+            return res.json();
+          });
+        }
+
+        // 저장된 tier 값("gold-2" 등)을 {tierId, division}으로 되돌린다
+        function parseTierValue(value) {
+          var v = String(value || "").trim();
+          var m = v.match(/^([a-z]+)-([0-4])$/i);
+          if (m && TIERS[m[1].toLowerCase()]) {
+            return { tierId: m[1].toLowerCase(), division: parseInt(m[2], 10) || null };
+          }
+          if (TIERS[v.toLowerCase()]) return { tierId: v.toLowerCase(), division: null };
+          var parsed = parsePlayer("x " + v, 0);
+          return { tierId: parsed.tierId, division: parsed.division || null };
+        }
+
+        function participantToPlayer(p, idx) {
+          var t = parseTierValue(p.tier);
+          return makePlayer(p.name, t.tierId, t.division, idx);
+        }
+
+        function setSyncState(ok, message) {
+          syncOk = ok;
+          var dot = document.getElementById("sync-dot");
+          var text = document.getElementById("sync-text");
+          var banner = document.getElementById("sync-banner");
+          if (ok === true) {
+            lastSyncAt = new Date();
+            dot.className = "sync-dot ok";
+            text.textContent = "공유 명단 연결됨 · " +
+              lastSyncAt.toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit", second: "2-digit" }) +
+              " 갱신 · 다른 사람 등록도 자동으로 떠";
+            banner.classList.remove("show");
+          } else if (ok === false) {
+            dot.className = "sync-dot err";
+            text.textContent = "공유 명단 연결 실패" + (message ? " (" + message + ")" : "");
+            document.getElementById("sync-banner-text").textContent =
+              "⚠️ 공유 명단에 연결이 안 됐어. 등록·이력이 안 보일 수 있어. 인터넷 확인하고 다시 시도해줘." +
+              (message ? " (" + message + ")" : "");
+            banner.classList.add("show");
+          } else {
+            dot.className = "sync-dot";
+            text.textContent = "공유 명단 불러오는 중…";
+          }
+        }
+
+        /* ----- 탭 ----- */
+
+        var TABS = ["register", "draw", "history"];
+        function switchTab(name) {
+          TABS.forEach(function (t) {
+            var btn = document.getElementById("tab-" + t);
+            var panel = document.getElementById("panel-" + t);
+            var active = t === name;
+            btn.classList.toggle("active", active);
+            btn.setAttribute("aria-selected", active ? "true" : "false");
+            panel.hidden = !active;
+          });
+          if (name === "history") loadDraws(true);
+          if (name === "register") loadParticipants(true);
+        }
+        TABS.forEach(function (t) {
+          document.getElementById("tab-" + t).addEventListener("click", function () { switchTab(t); });
+        });
+
+        /* ----- 등록 명단 렌더링 ----- */
+
+        function renderRoster() {
+          var n = participants.length;
+          document.getElementById("tab-register-sub").textContent =
+            n === 0 ? "이름 넣고 신청" : n + "/10명 등록됨";
+          var countEl2 = document.getElementById("roster-count");
+          countEl2.textContent = n + "/10명";
+          countEl2.className = "roster-count " + (n === 10 ? "ready" : n > 10 ? "over" : "");
+          document.getElementById("roster-note").textContent =
+            n < 10 ? (10 - n) + "명 더 모이면 팀 뽑기로 넘어가자."
+            : n === 10 ? "10명 완성! 팀 뽑기로 넘어가자 🔥"
+            : "10명 넘었어. 먼저 등록한 10명이 출전, 나머지는 대기야.";
+
+          var listEl = document.getElementById("roster-list");
+          // 티어를 고르는 중이면 화면을 갈아엎지 않는다
+          var editing = listEl.contains(document.activeElement) &&
+            document.activeElement.tagName === "SELECT";
+          if (!editing) {
+            if (n === 0) {
+              listEl.innerHTML = '<div class="roster-empty">아직 아무도 없어 😱<br />첫 번째로 이름 넣고 협곡 문을 열어봐!</div>';
+            } else {
+              listEl.innerHTML = participants.map(function (p, i) {
+                var waiting = i >= 10;
+                return '<div class="roster-row' + (waiting ? " waiting" : "") + '">' +
+                  '<span class="r-num">' + (i + 1) + "</span>" +
+                  '<span class="r-name">' + escapeHtml(p.name) + "</span>" +
+                  '<span class="r-badge ' + (waiting ? "wait" : "in") + '">' + (waiting ? "대기" : "출전") + "</span>" +
+                  '<select data-participant-id="' + escapeHtml(p.id) + '" aria-label="' + escapeHtml(p.name) + ' 티어 수정">' + tierOptionsHtml + "</select>" +
+                  '<button type="button" class="btn-mini" data-delete-id="' + escapeHtml(p.id) + '" aria-label="' + escapeHtml(p.name) + ' 등록 삭제">삭제</button>' +
+                  "</div>";
+              }).join("");
+              var selects = listEl.querySelectorAll("select[data-participant-id]");
+              participants.forEach(function (p, i) {
+                var t = parseTierValue(p.tier);
+                var player = makePlayer(p.name, t.tierId, t.division, i);
+                selects[i].value = player.tierId + "-" + player.division;
+              });
+            }
+          }
+
+          // 뽑기 탭 배너
+          var rbLine = document.getElementById("rb-line");
+          var rbNames = document.getElementById("rb-names");
+          if (syncOk === null) {
+            rbLine.textContent = "✋ 공유 등록 명단 불러오는 중…";
+            rbNames.textContent = "";
+          } else if (syncOk === false) {
+            rbLine.textContent = "⚠️ 공유 등록 명단 연결 실패";
+            rbNames.textContent = "아래에 직접 이름을 넣어서 뽑는 건 그대로 돼.";
+          } else if (n === 0) {
+            rbLine.textContent = "✋ 공유 등록 명단: 아직 0/10명";
+            rbNames.textContent = "참가 등록 탭에서 각자 이름 넣으면 여기 모여.";
+          } else {
+            rbLine.textContent = "✋ 공유 등록 명단: " + n + "/10명" + (n >= 10 ? " · 뽑을 준비 완료 🔥" : " · " + (10 - n) + "명 부족");
+            rbNames.textContent = participants.slice(0, 10).map(function (p) { return p.name; }).join(" · ") +
+              (n > 10 ? " (대기 " + (n - 10) + "명)" : "");
+          }
+        }
+
+        function loadParticipants(silent) {
+          return sbFetch("participants?select=id,name,tier,created_at&order=created_at.asc")
+            .then(function (rows) {
+              var json = JSON.stringify(rows);
+              var changed = json !== participantsJson;
+              participants = rows || [];
+              participantsJson = json;
+              setSyncState(true);
+              if (changed || !rosterLoadedOnce) renderRoster();
+              if (!rosterLoadedOnce) {
+                rosterLoadedOnce = true;
+                // 처음 열었을 때 명단이 있으면 뽑기 칸에 미리 채워둔다
+                if (participants.length > 0 && textarea.value.trim() === "") {
+                  fillDrawFromRoster(false);
+                }
+              }
+              return participants;
+            })
+            .catch(function (err) {
+              setSyncState(false, err.message);
+              renderRoster();
+              if (!silent) toast("공유 명단을 못 불러왔어 😢 다시 연결해봐");
+              throw err;
+            });
+        }
+
+        /* ----- 등록 / 수정 / 삭제 ----- */
+
+        function registerParticipant() {
+          var nameInput = document.getElementById("reg-name");
+          var tierSelect = document.getElementById("reg-tier");
+          var btn = document.getElementById("reg-btn");
+          var name = nameInput.value.replace(/[\n\r,;]+/g, " ").replace(/\s+/g, " ").trim();
+          if (!name) {
+            toast("이름을 먼저 넣어줘! ✋");
+            nameInput.focus();
+            return;
+          }
+          var dup = participants.some(function (p) {
+            return p.name.trim().toLowerCase() === name.toLowerCase();
+          });
+          if (dup) {
+            toast("'" + name + "'은 이미 등록돼 있어! 명단에서 확인해봐 👀");
+            return;
+          }
+          btn.disabled = true;
+          btn.textContent = "등록 중…";
+          sbFetch("participants", {
+            method: "POST",
+            prefer: "return=representation",
+            body: { name: name, tier: tierSelect.value }
+          }).then(function () {
+            nameInput.value = "";
+            return loadParticipants(true);
+          }).then(function () {
+            var pos = participants.findIndex(function (p) { return p.name === name; }) + 1;
+            toast(pos > 10
+              ? "등록 완료! " + pos + "번째라 지금은 대기야 ⏳"
+              : "등록 완료! " + pos + "번째 출전 확정 🔥 (" + participants.length + "/10명)");
+          }).catch(function (err) {
+            setSyncState(false, err.message);
+            toast("등록이 안 됐어 😢 연결 확인하고 다시 눌러줘");
+          }).then(function () {
+            btn.disabled = false;
+            btn.textContent = "✋ 참가 등록";
+          });
+        }
+
+        document.getElementById("reg-form").addEventListener("submit", function (e) {
+          e.preventDefault();
+          registerParticipant();
+        });
+
+        // 삭제는 실수 방지로 두 번 눌러야 한다 (confirm 창을 못 쓰는 환경이라)
+        function armConfirm(btn, label, action) {
+          var key = btn.getAttribute("data-delete-id") || btn.id;
+          if (btn.classList.contains("confirm")) {
+            clearTimeout(confirmTimers[key]);
+            btn.classList.remove("confirm");
+            btn.textContent = label;
+            action();
+            return;
+          }
+          btn.classList.add("confirm");
+          btn.textContent = "정말 삭제?";
+          clearTimeout(confirmTimers[key]);
+          confirmTimers[key] = setTimeout(function () {
+            btn.classList.remove("confirm");
+            btn.textContent = label;
+          }, 3000);
+        }
+
+        document.getElementById("roster-list").addEventListener("change", function (e) {
+          var select = e.target;
+          if (!select || select.tagName !== "SELECT") return;
+          var id = select.getAttribute("data-participant-id");
+          var person = participants.filter(function (p) { return p.id === id; })[0];
+          sbFetch("participants?id=eq." + encodeURIComponent(id), {
+            method: "PATCH",
+            body: { tier: select.value }
+          }).then(function () {
+            toast((person ? person.name : "참가자") + " 티어 수정 완료! 모두에게 반영됐어 🏅");
+            participantsJson = ""; // 다음 렌더에서 select 값까지 새로 맞춘다
+            return loadParticipants(true);
+          }).catch(function (err) {
+            setSyncState(false, err.message);
+            toast("티어 수정이 안 됐어 😢 다시 시도해줘");
+            participantsJson = "";
+            loadParticipants(true).catch(function () {});
+          });
+        });
+
+        document.getElementById("roster-list").addEventListener("click", function (e) {
+          var btn = e.target.closest ? e.target.closest("button[data-delete-id]") : null;
+          if (!btn) return;
+          var id = btn.getAttribute("data-delete-id");
+          var person = participants.filter(function (p) { return p.id === id; })[0];
+          armConfirm(btn, "삭제", function () {
+            sbFetch("participants?id=eq." + encodeURIComponent(id), { method: "DELETE" })
+              .then(function () {
+                toast((person ? person.name : "참가자") + " 등록 삭제 완료");
+                participantsJson = "";
+                return loadParticipants(true);
+              })
+              .catch(function (err) {
+                setSyncState(false, err.message);
+                toast("삭제가 안 됐어 😢 다시 시도해줘");
+              });
+          });
+        });
+
+        document.getElementById("roster-refresh-btn").addEventListener("click", function () {
+          loadParticipants(false).then(function () { toast("명단 새로고침 완료! 지금 " + participants.length + "/10명 🔄"); }).catch(function () {});
+        });
+
+        document.getElementById("roster-clear-btn").addEventListener("click", function () {
+          var btn = this;
+          if (participants.length === 0) { toast("명단이 이미 비어 있어 🧹"); return; }
+          armConfirm(btn, "🧹 명단 전체 비우기", function () {
+            sbFetch("participants?id=not.is.null", { method: "DELETE" })
+              .then(function () {
+                toast("명단을 싹 비웠어. 새 판 시작하자 🧹");
+                participantsJson = "";
+                return loadParticipants(true);
+              })
+              .catch(function (err) {
+                setSyncState(false, err.message);
+                toast("명단 비우기가 안 됐어 😢 다시 시도해줘");
+              });
+          });
+        });
+
+        /* ----- 명단 → 뽑기 ----- */
+
+        function fillDrawFromRoster(announce) {
+          var players = participants.slice(0, 10).map(participantToPlayer);
+          textarea.value = players.map(serializePlayer).join("\n");
+          updateStatus();
+          if (announce) {
+            if (participants.length === 0) toast("등록 명단이 비어 있어! 먼저 참가 등록해줘 ✋");
+            else if (participants.length < 10) toast("등록 명단 " + participants.length + "명 불러왔어. " + (10 - participants.length) + "명 더 필요해 😱");
+            else if (participants.length > 10) toast("먼저 등록한 10명 불러왔어. 대기 " + (participants.length - 10) + "명은 제외 👀");
+            else toast("등록 명단 10명 불러오기 완료! 뽑아보자 🔥");
+          }
+        }
+
+        document.getElementById("load-roster-btn").addEventListener("click", function () {
+          loadParticipants(true)
+            .then(function () { fillDrawFromRoster(true); })
+            .catch(function () { toast("공유 명단을 못 불러왔어 😢 연결 확인해줘"); });
+        });
+
+        document.getElementById("to-draw-btn").addEventListener("click", function () {
+          loadParticipants(true)
+            .then(function () {
+              fillDrawFromRoster(true);
+              switchTab("draw");
+              window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+            })
+            .catch(function () { toast("공유 명단을 못 불러왔어 😢 연결 확인해줘"); });
+        });
+
+        document.getElementById("go-register-btn").addEventListener("click", function () {
+          switchTab("register");
+          window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+        });
+
+        document.getElementById("sync-retry").addEventListener("click", function () {
+          setSyncState(null);
+          loadParticipants(false).then(function () { toast("연결 복구! 명단 " + participants.length + "/10명 🔄"); }).catch(function () {});
+          loadDraws(true).catch(function () {});
+        });
+
+        /* ----- 이력 ----- */
+
+        function historyTeamHtml(side, teamData) {
+          var members = (teamData && teamData.members) || [];
+          var title = side === "blue" ? "🔵 블루팀" : "🔴 레드팀";
+          var score = teamData && teamData.score ? " · 전투력 " + fmt(teamData.score) : "";
+          var items = members.map(function (m, i) {
+            var t = parseTierValue(m.tier || ((m.tierId || "unranked") + "-" + (m.division || 0)));
+            var player = makePlayer(m.name || "?", t.tierId, t.division, i);
+            var mark = m.carry ? " 👑" : m.troll ? " 🤡" : "";
+            return "<li><span class=\"h-pos\">" + escapeHtml(m.position || POSITIONS[i].name) + "</span>" +
+              escapeHtml(player.name) + mark +
+              ' <span class="h-tier">' + TIERS[player.tierId].emoji + " " + escapeHtml(tierLabel(player)) + "</span></li>";
+          }).join("");
+          return '<div class="history-team ' + side + '"><h4>' + title + score + "</h4><ul>" + items + "</ul></div>";
+        }
+
+        function renderHistory() {
+          document.getElementById("tab-history-sub").textContent =
+            drawHistory.length === 0 ? "지난 대진표" : drawHistory.length + "번 뽑음";
+          var listEl = document.getElementById("history-list");
+          if (drawHistory.length === 0) {
+            listEl.innerHTML = '<div class="roster-empty">아직 뽑은 기록이 없어 🎲<br />팀 뽑기 탭에서 첫 대진표를 만들어봐!</div>';
+            return;
+          }
+          listEl.innerHTML = drawHistory.map(function (row) {
+            var r = row.result || {};
+            var when = new Date(row.created_at).toLocaleString("ko-KR", {
+              timeZone: "Asia/Seoul",
+              month: "long", day: "numeric", weekday: "short",
+              hour: "numeric", minute: "2-digit"
+            });
+            var modeLabel = r.mode === "random" ? "🎲 완전 랜덤" : "⚖️ 티어 밸런스";
+            var diff = typeof r.diffPct === "number"
+              ? "전력 차 " + r.diffPct.toFixed(1) + "%" + (r.grade ? " · " + r.grade : "")
+              : "";
+            return '<article class="history-item">' +
+              '<div class="history-head">' +
+                '<span class="history-when">' + escapeHtml(when) + "</span>" +
+                '<span class="history-mode">' + modeLabel + "</span>" +
+                (diff ? '<span class="history-diff">' + escapeHtml(diff) + "</span>" : "") +
+              "</div>" +
+              '<div class="history-teams">' +
+                historyTeamHtml("blue", r.blue) +
+                historyTeamHtml("red", r.red) +
+              "</div>" +
+              '<div class="history-actions">' +
+                '<button type="button" class="btn-ghost" data-history-copy="' + escapeHtml(row.id) + '">📋 디스코드용 복사</button>' +
+                '<button type="button" class="btn-mini" data-history-delete="' + escapeHtml(row.id) + '">이력 삭제</button>' +
+              "</div>" +
+              "</article>";
+          }).join("");
+        }
+
+        function loadDraws(silent) {
+          return sbFetch("draws?select=id,result,created_at&order=created_at.desc&limit=50")
+            .then(function (rows) {
+              var json = JSON.stringify(rows);
+              var changed = json !== historyJson;
+              drawHistory = rows || [];
+              historyJson = json;
+              if (changed) renderHistory();
+              return drawHistory;
+            })
+            .catch(function (err) {
+              setSyncState(false, err.message);
+              if (!silent) toast("이력을 못 불러왔어 😢 연결 확인해줘");
+              throw err;
+            });
+        }
+
+        document.getElementById("history-refresh-btn").addEventListener("click", function () {
+          loadDraws(false).then(function () { toast("이력 새로고침 완료! 총 " + drawHistory.length + "건 🕘"); }).catch(function () {});
+        });
+
+        document.getElementById("history-list").addEventListener("click", function (e) {
+          var copyBtn = e.target.closest ? e.target.closest("button[data-history-copy]") : null;
+          var delBtn = e.target.closest ? e.target.closest("button[data-history-delete]") : null;
+          if (copyBtn) {
+            var row = drawHistory.filter(function (r) { return r.id === copyBtn.getAttribute("data-history-copy"); })[0];
+            var text = row && row.result && row.result.copyText;
+            if (!text) { toast("복사할 내용이 없어 😢"); return; }
+            var prev = lastCopyText;
+            lastCopyText = text;
+            copyResult();
+            lastCopyText = prev;
+          }
+          if (delBtn) {
+            var id = delBtn.getAttribute("data-history-delete");
+            delBtn.setAttribute("data-delete-id", id);
+            armConfirm(delBtn, "이력 삭제", function () {
+              sbFetch("draws?id=eq." + encodeURIComponent(id), { method: "DELETE" })
+                .then(function () {
+                  toast("이력 삭제 완료");
+                  historyJson = "";
+                  return loadDraws(true);
+                })
+                .catch(function (err) {
+                  setSyncState(false, err.message);
+                  toast("이력 삭제가 안 됐어 😢 다시 시도해줘");
+                });
+            });
+          }
+        });
+
+        function teamResultData(team) {
+          return {
+            score: team.score,
+            members: team.members.map(function (p, i) {
+              return {
+                name: p.name,
+                tier: p.tierId + "-" + p.division,
+                position: POSITIONS[i].name,
+                carry: i === team.carryIdx,
+                troll: i === team.trollIdx
+              };
+            })
+          };
+        }
+
+        function saveDraw(blue, red, verdict, diffPct, grade) {
+          var result = {
+            mode: mode,
+            verdict: verdict,
+            diffPct: diffPct,
+            grade: grade.label,
+            blue: teamResultData(blue),
+            red: teamResultData(red),
+            copyText: lastCopyText
+          };
+          sbFetch("draws", { method: "POST", body: { result: result } })
+            .then(function () {
+              historyJson = "";
+              return loadDraws(true);
+            })
+            .then(function () {
+              resultSub.textContent += " 이력 탭에 저장됐어 🕘";
+            })
+            .catch(function (err) {
+              setSyncState(false, err.message);
+              toast("결과는 뽑혔는데 이력 저장이 안 됐어 😢 연결 확인해줘");
+            });
+        }
+
+        /* ----- 주기적 갱신 ----- */
+
+        function pollShared() {
+          if (document.hidden) return;
+          loadParticipants(true).catch(function () {});
+          loadDraws(true).catch(function () {});
+        }
+
+        function initShared() {
+          var regTier = document.getElementById("reg-tier");
+          regTier.innerHTML = tierOptionsHtml;
+          regTier.value = "gold-4";
+          renderRoster();
+          renderHistory();
+          setSyncState(null);
+          loadParticipants(true).catch(function () {});
+          loadDraws(true).catch(function () {});
+          setInterval(pollShared, 5000);
+          document.addEventListener("visibilitychange", function () {
+            if (!document.hidden) pollShared();
+          });
+          window.addEventListener("focus", pollShared);
+        }
+
+        /* ---------- 뽑기 ---------- */
+
+        function draw() {
+          var players = parsePlayers();
+          if (players.length !== 10) {
+            updateStatus();
+            textarea.classList.remove("shake");
+            void textarea.offsetWidth;
+            textarea.classList.add("shake");
+            if (players.length < 10) {
+              toast("아직 " + (10 - players.length) + "명 부족해! 10명 채워야 뽑을 수 있어 😱");
+            } else {
+              toast((players.length - 10) + "명 초과했어! 10명만 남겨줘 👀");
+            }
+            textarea.focus();
+            return;
+          }
+
+          var blueMembers, redMembers;
+          if (mode === "balance") {
+            var split = balancedSplit(players);
+            blueMembers = split.blue;
+            redMembers = split.red;
+          } else {
+            var shuffled = shuffle(players);
+            blueMembers = shuffled.slice(0, 5);
+            redMembers = shuffled.slice(5, 10);
+            lastSplitKey = "";
+          }
+
+          var blue = buildTeam(blueMembers);
+          var red = buildTeam(redMembers);
+          var verdict = pick(VERDICTS);
+          var total = blue.score + red.score;
+          var diffPct = Math.abs(blue.score - red.score) / (total / 2) * 100;
+          var grade = balanceGrade(diffPct);
+
+          hasDrawn = true;
+          verdictEl.textContent = verdict;
+          verdictEl.classList.add("show");
+          resultSub.textContent = mode === "balance"
+            ? "⚖️ 티어 밸런스 모드 결과. 다시 뽑으면 비슷하게 균형 잡힌 다른 조합이 나와."
+            : "🎲 완전 랜덤 모드 결과. 마음에 안 들면 다시 뽑기, 단 더 망할 수도 있음.";
+          actionsEl.classList.add("show");
+          emptyNote.style.display = "none";
+          drawBtn.textContent = "🔀 다시 뽑기";
+
+          lastCopyText = [
+            "🎮 **오늘 밤 롤 내전 팀 확정!** 🎮",
+            verdict.replace(/^[^\w가-힣]+/, ""),
+            mode === "balance" ? "⚖️ 티어 밸런스 모드로 뽑음" : "🎲 완전 랜덤 모드로 뽑음",
+            ""
+          ].concat(
+            teamCopyLines("🔵", "블루팀", blue),
+            [""],
+            teamCopyLines("🔴", "레드팀", red),
+            [
+              "",
+              "⚖️ 전력 차 " + diffPct.toFixed(1) + "% · " + grade.label + "!",
+              "⚔️ 소환사의 협곡 5:5 | 지각하면 관전석행 👀"
+            ]
+          ).join("\n");
+
+          saveDraw(blue, red, verdict, diffPct, grade);
+
+          function settle() {
+            renderTeam("team-blue", "🔵 블루팀", blue, true);
+            renderTeam("team-red", "🔴 레드팀", red, true);
+            renderBalance(blue, red);
+            teamsEl.classList.remove("reveal");
+            void teamsEl.offsetWidth;
+            teamsEl.classList.add("reveal");
+          }
+
+          clearInterval(scrambleTimer);
+          if (reducedMotion) { settle(); return; }
+
+          // 이름이 슬롯머신처럼 굴러가다가 확정되는 연출
+          var ticks = 0;
+          scrambleTimer = setInterval(function () {
+            ticks++;
+            var spin = shuffle(players);
+            var dummyBlue = { members: spin.slice(0, 5), score: 0, carryIdx: -1, trollIdx: -1 };
+            var dummyRed = { members: spin.slice(5, 10), score: 0, carryIdx: -1, trollIdx: -1 };
+            renderTeam("team-blue", "🔵 블루팀", dummyBlue, false);
+            renderTeam("team-red", "🔴 레드팀", dummyRed, false);
+            if (ticks >= 9) {
+              clearInterval(scrambleTimer);
+              settle();
+            }
+          }, 70);
+        }
+
+        function copyResult() {
+          if (!lastCopyText) { toast("먼저 팀을 뽑아줘! 🎲"); return; }
+          function done() { toast("복사 완료! 디스코드에 붙여넣어 📋"); }
+          function fallback() {
+            var ta = document.createElement("textarea");
+            ta.value = lastCopyText;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+              document.execCommand("copy");
+              done();
+            } catch (e) {
+              toast("복사가 안 됐어 😢 길게 눌러서 직접 복사해줘");
+            }
+            document.body.removeChild(ta);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(lastCopyText).then(done, fallback);
+          } else {
+            fallback();
+          }
+        }
+
+        textarea.addEventListener("input", updateStatus);
+        drawBtn.addEventListener("click", draw);
+        document.getElementById("reroll-btn").addEventListener("click", draw);
+        document.getElementById("copy-btn").addEventListener("click", copyResult);
+        document.getElementById("sample-btn").addEventListener("click", function () {
+          textarea.value = SAMPLE.join("\n");
+          updateStatus();
+          toast("테스트용 10명 입장 완료! 티어까지 세팅됐으니 뽑아봐 ⚖️");
+        });
+        document.getElementById("clear-btn").addEventListener("click", function () {
+          textarea.value = "";
+          updateStatus();
+          textarea.focus();
+        });
+
+        // 넓은 화면에선 티어 조정 패널을 펼쳐두고, 폰에선 접어서 뽑기 버튼이 가깝게
+        if (window.innerWidth > 820) tierEditorEl.open = true;
+
+        renderEmpty();
+        updateStatus();
+        initShared();
+      })();
+    </script>
+  </body>
+</html>

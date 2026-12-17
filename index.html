@@ -2600,8 +2600,9 @@
           })(0, []);
 
           candidates.sort(function (a, b) { return a.cost - b.cost; });
-          var threshold = candidates[0].cost + 90;
-          var pool = candidates.filter(function (c) { return c.cost <= threshold; }).slice(0, 24);
+          var threshold = candidates[0].cost + 900;
+          var pool = candidates.filter(function (c) { return c.cost <= threshold; }).slice(0, 60);
+          if (pool.length < 24) pool = candidates.slice(0, 24);
           var fresh = pool.filter(function (c) { return c.key !== lastSplitKey; });
           var chosenSplit = pick(fresh.length > 0 ? fresh : pool);
           lastSplitKey = chosenSplit.key;
@@ -2640,8 +2641,9 @@
             }
           })(0, []);
           candidates.sort(function (a, b) { return a.cost - b.cost; });
-          var threshold = candidates[0].cost + 60;
-          var pool = candidates.filter(function (c) { return c.cost <= threshold; }).slice(0, 24);
+          var threshold = candidates[0].cost + 200;
+          var pool = candidates.filter(function (c) { return c.cost <= threshold; }).slice(0, 60);
+          if (pool.length < 24) pool = candidates.slice(0, 24);
           var fresh = pool.filter(function (c) { return c.key !== lastSplitKey; });
           var chosenSplit = pick(fresh.length > 0 ? fresh : pool);
           lastSplitKey = chosenSplit.key;
